@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Breaking Bad Universe Character Are You?</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lora:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a08;
+    --bg2: #111110;
+    --bg3: #1a1a17;
+    --gold: #c8a84b;
+    --gold-dim: #8a7235;
+    --text: #e8e4d8;
+    --text-dim: #9a9485;
+    --text-muted: #5a5648;
+    --border: #2a2a24;
+    --border-bright: #3a3a30;
+    --white: #f0ece0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lora', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 24px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* INTRO */
+  #intro {
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    text-align: center;
+  }
+
+  .intro-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 4px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .intro-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 10vw, 84px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 8px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .intro-title span {
+    color: var(--gold);
+    display: block;
+  }
+
+  .intro-subtitle {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    margin-bottom: 52px;
+    margin-top: 20px;
+    animation: fadeUp 0.8s 0.2s ease both;
+    line-height: 1.9;
+    font-style: italic;
+  }
+
+  .divider {
+    width: 48px;
+    height: 1px;
+    background: var(--gold-dim);
+    margin: 0 auto 32px;
+    animation: fadeUp 0.8s 0.25s ease both;
+  }
+
+  .btn-start {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 17px;
+    letter-spacing: 3px;
+    color: var(--bg);
+    background: var(--gold);
+    border: none;
+    padding: 16px 56px;
+    cursor: pointer;
+    transition: all 0.2s;
+    animation: fadeUp 0.8s 0.3s ease both;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .btn-start:hover { background: var(--white); transform: translateY(-2px); }
+
+  .intro-note {
+    margin-top: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  /* QUIZ */
+  #quiz {
+    padding-top: 48px;
+    padding-bottom: 80px;
+    min-height: 100vh;
+  }
+
+  .quiz-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 48px;
+  }
+
+  .q-counter {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--gold-dim);
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    margin: 0 20px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--gold);
+    transition: width 0.4s ease;
+  }
+
+  .q-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+  }
+
+  .question-wrap { animation: fadeUp 0.35s ease both; }
+
+  .question-text {
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: var(--white);
+    margin-bottom: 36px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    cursor: pointer;
+    transition: all 0.18s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gold);
+    transform: scaleY(0);
+    transition: transform 0.18s;
+    transform-origin: bottom;
+  }
+
+  .option:hover { border-color: var(--border-bright); background: var(--bg3); }
+  .option:hover::before { transform: scaleY(1); }
+  .option.selected { border-color: var(--gold-dim); background: var(--bg3); }
+  .option.selected::before { transform: scaleY(1); }
+
+  .opt-letter {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: var(--gold-dim);
+    min-width: 20px;
+    padding-top: 2px;
+    transition: color 0.18s;
+  }
+
+  .option.selected .opt-letter,
+  .option:hover .opt-letter { color: var(--gold); }
+
+  .opt-text {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text-dim);
+    font-weight: 300;
+    transition: color 0.18s;
+  }
+
+  .option.selected .opt-text,
+  .option:hover .opt-text { color: var(--text); }
+
+  .btn-next {
+    margin-top: 40px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: var(--bg);
+    background: var(--gold);
+    border: none;
+    padding: 14px 48px;
+    cursor: pointer;
+    transition: all 0.2s;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    display: none;
+  }
+
+  .btn-next:hover { background: var(--white); }
+  .btn-next.visible { display: block; animation: fadeUp 0.3s ease both; }
+
+  /* LOADING */
+  #loading {
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    text-align: center;
+    gap: 24px;
+  }
+
+  .loading-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 4px;
+    color: var(--gold-dim);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .loading-bars { display: flex; gap: 6px; align-items: flex-end; height: 32px; }
+
+  .loading-bar {
+    width: 4px;
+    background: var(--gold);
+    border-radius: 2px;
+    animation: barPulse 1.2s ease-in-out infinite;
+  }
+
+  .loading-bar:nth-child(1) { animation-delay: 0s; }
+  .loading-bar:nth-child(2) { animation-delay: 0.15s; }
+  .loading-bar:nth-child(3) { animation-delay: 0.3s; }
+  .loading-bar:nth-child(4) { animation-delay: 0.45s; }
+  .loading-bar:nth-child(5) { animation-delay: 0.6s; }
+
+  @keyframes barPulse {
+    0%, 100% { height: 8px; opacity: 0.3; }
+    50% { height: 32px; opacity: 1; }
+  }
+
+  /* RESULT */
+  #result {
+    padding-top: 56px;
+    padding-bottom: 80px;
+  }
+
+  .result-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .result-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 9vw, 76px);
+    line-height: 0.95;
+    color: var(--white);
+    margin-bottom: 6px;
+    animation: fadeUp 0.6s 0.05s ease both;
+  }
+
+  .result-name .gold { color: var(--gold); }
+
+  .result-tagline {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 300;
+    letter-spacing: 1px;
+    margin-bottom: 32px;
+    font-style: italic;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .result-match-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s 0.15s ease both;
+  }
+
+  .match-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .match-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    line-height: 1.6;
+    font-family: 'DM Sans', sans-serif;
+    text-transform: uppercase;
+  }
+
+  .result-desc {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--text-dim);
+    font-weight: 300;
+    border-left: 2px solid var(--gold-dim);
+    padding-left: 20px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .secondary-block {
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s 0.25s ease both;
+  }
+
+  .sec-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--text-dim);
+    line-height: 1;
+    min-width: 72px;
+  }
+
+  .sec-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .sec-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--text);
+    letter-spacing: 1px;
+  }
+
+  .sec-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.6;
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  .radar-section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .section-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .radar-wrap { display: flex; justify-content: center; }
+
+  .all-chars {
+    animation: fadeUp 0.6s 0.35s ease both;
+    margin-bottom: 48px;
+  }
+
+  .char-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .char-row:first-child { border-top: 1px solid var(--border); }
+
+  .char-pct-bar-wrap {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+  }
+
+  .char-pct-bar {
+    height: 100%;
+    background: var(--gold-dim);
+    transition: width 1s ease;
+  }
+
+  .char-pct-bar.primary { background: var(--gold); }
+
+  .char-name-col {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-weight: 300;
+    min-width: 130px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .char-pct-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    color: var(--text-muted);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  .char-pct-num.primary { color: var(--gold); }
+
+  .btn-retry {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 14px 40px;
+    cursor: pointer;
+    transition: all 0.2s;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .btn-retry:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  @media (max-width: 480px) {
+    .option { padding: 14px 16px; }
+    .question-text { font-size: 16px; }
+    .char-name-col { min-width: 100px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- INTRO -->
+  <div id="intro" class="screen active">
+    <div class="intro-eyebrow">Breaking Bad · Better Call Saul Universe</div>
+    <div class="intro-title">Which<span class="gold">character</span>are you?</div>
+    <div class="intro-subtitle">20 questions to reveal which soul from the Albuquerque universe<br>lives inside you. No right answers — only honest ones.</div>
+    <div class="divider"></div>
+    <button class="btn-start" onclick="startQuiz()">Begin</button>
+    <div class="intro-note">About 3 minutes</div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="screen">
+    <div class="quiz-top">
+      <div class="q-counter" id="q-counter">01 / 20</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:5%"></div></div>
+      <div class="q-label">Personality</div>
+    </div>
+    <div class="question-wrap" id="question-wrap">
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options"></div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Next</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loading" class="screen">
+    <div class="loading-title">Analysing</div>
+    <div class="loading-bars">
+      <div class="loading-bar"></div>
+      <div class="loading-bar"></div>
+      <div class="loading-bar"></div>
+      <div class="loading-bar"></div>
+      <div class="loading-bar"></div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="screen">
+    <div class="result-eyebrow">Your primary match</div>
+    <div class="result-name" id="result-name"></div>
+    <div class="result-tagline" id="result-tagline"></div>
+    <div class="result-match-primary">
+      <div class="match-pct" id="match-pct"></div>
+      <div class="match-label">Match<br>Primary</div>
+    </div>
+    <div class="result-desc" id="result-desc"></div>
+
+    <div class="secondary-block">
+      <div class="sec-pct" id="sec-pct"></div>
+      <div class="sec-info">
+        <div class="sec-label">Secondary match</div>
+        <div class="sec-name" id="sec-name"></div>
+        <div class="sec-desc" id="sec-desc"></div>
+      </div>
+    </div>
+
+    <div class="radar-section">
+      <div class="section-label">Your personality dimensions</div>
+      <div class="radar-wrap">
+        <canvas id="radar-canvas" width="320" height="320"></canvas>
+      </div>
+    </div>
+
+    <div class="all-chars">
+      <div class="section-label">All character matches</div>
+      <div id="char-list"></div>
+    </div>
+
+    <button class="btn-retry" onclick="restartQuiz()">Retake quiz</button>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    text: "Your close friend cheated to win an important competition. You're the only one who knows. What do you do?",
+    options: [
+      { text: "Tell them privately it was wrong and push them to come clean", scores: { moral: -2, control: 1, risk: 0, loyal: -1, self: 1, drive: 0 } },
+      { text: "Keep it quiet — friendship matters more than rules", scores: { moral: 1, control: 0, risk: 0, loyal: -2, self: 0, drive: -1 } },
+      { text: "Report it. The rules apply to everyone equally", scores: { moral: -2, control: 0, risk: 0, loyal: 2, self: 1, drive: 2 } },
+      { text: "Do nothing. It's not your problem", scores: { moral: 1, control: -1, risk: -1, loyal: 1, self: 0, drive: 1 } }
+    ]
+  },
+  {
+    text: "A team project is falling apart. What's your most natural reaction?",
+    options: [
+      { text: "Take charge and redistribute the work yourself", scores: { moral: 0, control: 2, risk: 1, loyal: 1, self: 0, drive: 1 } },
+      { text: "Diagnose the root problem and propose a systematic fix", scores: { moral: 0, control: 1, risk: 0, loyal: 0, self: 2, drive: 2 } },
+      { text: "Steady the team's morale first, then figure out a path forward", scores: { moral: 0, control: -1, risk: 0, loyal: -1, self: 0, drive: -2 } },
+      { text: "Follow the group's lead — you don't want to create friction", scores: { moral: 0, control: -2, risk: -1, loyal: -1, self: -1, drive: -1 } }
+    ]
+  },
+  {
+    text: "Looking back, you made a questionable call — but the outcome was fine. How do you see it?",
+    options: [
+      { text: "Good outcome means it was the right call. End of story", scores: { moral: 2, control: 1, risk: 1, loyal: 1, self: -2, drive: 1 } },
+      { text: "The process had flaws, but I knew what I was doing", scores: { moral: 1, control: 1, risk: 0, loyal: 0, self: 2, drive: 1 } },
+      { text: "A little uneasy, but I've convinced myself it was necessary", scores: { moral: 1, control: 0, risk: 0, loyal: 0, self: -1, drive: 0 } },
+      { text: "I'll reflect on it seriously. I don't want to go down that road again", scores: { moral: -2, control: -1, risk: -1, loyal: -1, self: 1, drive: -1 } }
+    ]
+  },
+  {
+    text: "A high-reward opportunity appears, but the odds of success are only 30%. What do you do?",
+    options: [
+      { text: "Go for it. High risk is the price of high reward", scores: { moral: 1, control: 1, risk: 2, loyal: 1, self: 0, drive: 0 } },
+      { text: "Work to get those odds up to 60% before moving", scores: { moral: 0, control: 2, risk: -1, loyal: 0, self: 2, drive: 2 } },
+      { text: "Bring in a partner to share the risk", scores: { moral: 0, control: -1, risk: 0, loyal: -1, self: 0, drive: 0 } },
+      { text: "Pass. It's not worth gambling on", scores: { moral: -1, control: 0, risk: -2, loyal: 0, self: 1, drive: 1 } }
+    ]
+  },
+  {
+    text: "After years at your company, a competitor offers you double the salary. What do you do?",
+    options: [
+      { text: "Take it. You owe it to your own future", scores: { moral: 1, control: 1, risk: 1, loyal: 2, self: 1, drive: 1 } },
+      { text: "Tempting, but you'd think about the impact on your current team first", scores: { moral: -1, control: 0, risk: 0, loyal: -1, self: 0, drive: -1 } },
+      { text: "Stay. Stability and loyalty matter more than money", scores: { moral: -1, control: -1, risk: -2, loyal: -2, self: 0, drive: -1 } },
+      { text: "Negotiate. Use the offer to get a raise where you are", scores: { moral: 1, control: 1, risk: 1, loyal: 1, self: 1, drive: 1 } }
+    ]
+  },
+  {
+    text: "A friend tells you that you've changed — that they barely recognise you. Your first reaction?",
+    options: [
+      { text: "Take it seriously. They might be onto something", scores: { moral: -1, control: -1, risk: 0, loyal: -1, self: 2, drive: 0 } },
+      { text: "It stings a little, but I know what I'm going through", scores: { moral: 0, control: 1, risk: 0, loyal: 1, self: 2, drive: 1 } },
+      { text: "They don't understand the context. You explain yourself", scores: { moral: 0, control: 1, risk: 0, loyal: 1, self: -1, drive: 0 } },
+      { text: "Whatever. People change", scores: { moral: 1, control: 0, risk: 1, loyal: 2, self: -1, drive: 1 } }
+    ]
+  },
+  {
+    text: "You find a legal grey area — using it is technically allowed, but clearly betrays the spirit of the rule. Do you use it?",
+    options: [
+      { text: "Yes. If it's not forbidden, it's permitted", scores: { moral: 2, control: 1, risk: 1, loyal: 1, self: 0, drive: 1 } },
+      { text: "Yes, but you draw your own line in the sand", scores: { moral: 1, control: 1, risk: 1, loyal: 0, self: 1, drive: 1 } },
+      { text: "No. These things have a way of catching up with you", scores: { moral: -1, control: 0, risk: -1, loyal: 0, self: 1, drive: 1 } },
+      { text: "No. It's just not the right thing to do", scores: { moral: -2, control: -1, risk: -1, loyal: -1, self: 0, drive: 0 } }
+    ]
+  },
+  {
+    text: "You and someone important to you are at a complete standoff. What do you typically do?",
+    options: [
+      { text: "Hold your position and wait for them to come around", scores: { moral: 0, control: 2, risk: 0, loyal: 1, self: 0, drive: 1 } },
+      { text: "Search for a solution that works for both of you", scores: { moral: -1, control: 0, risk: 0, loyal: -1, self: 1, drive: 0 } },
+      { text: "Back down. The relationship matters more than being right", scores: { moral: -1, control: -2, risk: -1, loyal: -2, self: 0, drive: -1 } },
+      { text: "Table it for now and wait for the right moment", scores: { moral: 0, control: 0, risk: -1, loyal: 0, self: 1, drive: 1 } }
+    ]
+  },
+  {
+    text: "You used a questionable method to get what you wanted. What do you tell yourself afterward?",
+    options: [
+      { text: "I just did what others didn't have the nerve to do", scores: { moral: 2, control: 1, risk: 1, loyal: 2, self: -2, drive: 1 } },
+      { text: "It was an exceptional situation. I'm clear-eyed about the cost", scores: { moral: 1, control: 1, risk: 1, loyal: 1, self: 2, drive: 2 } },
+      { text: "Feels a bit off, but it's done now", scores: { moral: 0, control: 0, risk: 0, loyal: 0, self: -1, drive: -1 } },
+      { text: "That's not who I am. I need to think about this", scores: { moral: -2, control: -1, risk: -1, loyal: -1, self: 1, drive: -1 } }
+    ]
+  },
+  {
+    text: "When facing a major decision, you rely most on?",
+    options: [
+      { text: "Instinct. Overthinking kills it", scores: { moral: 0, control: 0, risk: 1, loyal: 0, self: -1, drive: -2 } },
+      { text: "Data and logic. Emotion clouds judgement", scores: { moral: 0, control: 1, risk: -1, loyal: 1, self: 2, drive: 2 } },
+      { text: "The people around you", scores: { moral: 0, control: -1, risk: 0, loyal: -2, self: 0, drive: -1 } },
+      { text: "Running through every worst-case scenario", scores: { moral: 0, control: 1, risk: -2, loyal: 0, self: 2, drive: 2 } }
+    ]
+  },
+  {
+    text: "You quietly solved a big problem for a friend — and they have no idea you did it. What now?",
+    options: [
+      { text: "Fine by me. The result is what matters", scores: { moral: 0, control: 1, risk: 0, loyal: 0, self: 2, drive: 2 } },
+      { text: "You'd like them to know, but you won't bring it up", scores: { moral: 0, control: 0, risk: 0, loyal: -1, self: 1, drive: 0 } },
+      { text: "Tell them directly. It's not fair otherwise", scores: { moral: -1, control: 0, risk: 0, loyal: -1, self: 0, drive: -1 } },
+      { text: "A little hurt, but you'll keep it to yourself", scores: { moral: -1, control: -1, risk: 0, loyal: -1, self: 0, drive: -2 } }
+    ]
+  },
+  {
+    text: "You lied to protect someone, and no one found out. How do you see it?",
+    options: [
+      { text: "A necessary lie isn't really a lie", scores: { moral: 2, control: 1, risk: 1, loyal: -1, self: -1, drive: 1 } },
+      { text: "It was a lie. But it was my choice to make", scores: { moral: 1, control: 1, risk: 0, loyal: -1, self: 2, drive: 1 } },
+      { text: "A little regret, but there was no other way", scores: { moral: 0, control: -1, risk: 0, loyal: -1, self: 0, drive: -1 } },
+      { text: "Deeply uncomfortable. Honesty is non-negotiable for me", scores: { moral: -2, control: -1, risk: -1, loyal: -2, self: 1, drive: 0 } }
+    ]
+  },
+  {
+    text: "You have a big plan, but pulling it off means sacrificing an important relationship. What do you do?",
+    options: [
+      { text: "Push ahead. Some things matter more than feelings", scores: { moral: 2, control: 2, risk: 1, loyal: 2, self: 1, drive: 2 } },
+      { text: "Find a way to keep both. You won't give up until you have to", scores: { moral: 0, control: 1, risk: 0, loyal: -1, self: 1, drive: 0 } },
+      { text: "Drop the plan. The relationship is worth more", scores: { moral: -1, control: -1, risk: -1, loyal: -2, self: 0, drive: -2 } },
+      { text: "Put it on hold until the timing is better", scores: { moral: 0, control: 0, risk: -1, loyal: 0, self: 1, drive: 1 } }
+    ]
+  },
+  {
+    text: "Someone publicly shoots down your idea in a meeting. Your first instinct?",
+    options: [
+      { text: "Push back on the spot — data and logic, calmly delivered", scores: { moral: 0, control: 2, risk: 1, loyal: 1, self: 1, drive: 2 } },
+      { text: "Hold it together and address it with them privately afterward", scores: { moral: 0, control: 1, risk: 0, loyal: 0, self: 2, drive: 1 } },
+      { text: "Actually listen. They might have a point", scores: { moral: -1, control: -1, risk: 0, loyal: -1, self: 1, drive: 0 } },
+      { text: "Say nothing. But you'll remember it", scores: { moral: 1, control: 1, risk: 0, loyal: 1, self: 1, drive: 1 } }
+    ]
+  },
+  {
+    text: "You realise you hurt someone who cares about you, though you didn't notice at the time. What do you do now?",
+    options: [
+      { text: "Apologise directly. You weren't thinking about them", scores: { moral: -1, control: -1, risk: 0, loyal: -2, self: 2, drive: -1 } },
+      { text: "Explain the situation and hope they understand", scores: { moral: 0, control: 0, risk: 0, loyal: 0, self: 0, drive: 0 } },
+      { text: "They're being oversensitive. You'd rather not deal with it", scores: { moral: 1, control: 1, risk: 0, loyal: 2, self: -2, drive: 1 } },
+      { text: "You feel guilty but don't know how to bring it up", scores: { moral: -1, control: -1, risk: 0, loyal: -1, self: 0, drive: -2 } }
+    ]
+  },
+  {
+    text: "You could stop something you believe is wrong, but doing so means overstepping your authority. Do you act?",
+    options: [
+      { text: "Yes. Outcomes matter more than process", scores: { moral: 2, control: 2, risk: 1, loyal: 1, self: 0, drive: 1 } },
+      { text: "Do what you can within your authority, and leave the rest", scores: { moral: 0, control: 0, risk: -1, loyal: 0, self: 1, drive: 1 } },
+      { text: "Find someone with the authority to act first. Last resort only", scores: { moral: -1, control: -1, risk: -1, loyal: -1, self: 1, drive: 0 } },
+      { text: "No. Rules exist for a reason", scores: { moral: -2, control: -1, risk: -2, loyal: -1, self: 0, drive: 1 } }
+    ]
+  },
+  {
+    text: "Looking back, what did your biggest risk ever actually bring you?",
+    options: [
+      { text: "It changed the trajectory of my life. Worth it", scores: { moral: 1, control: 1, risk: 2, loyal: 1, self: 1, drive: 1 } },
+      { text: "Mixed results, but I had a sense of what would happen", scores: { moral: 0, control: 1, risk: 1, loyal: 0, self: 2, drive: 2 } },
+      { text: "It almost got out of hand. Still a bit shaken", scores: { moral: -1, control: -1, risk: -1, loyal: -1, self: 1, drive: -1 } },
+      { text: "I don't really take risks that big", scores: { moral: -1, control: 0, risk: -2, loyal: -1, self: 0, drive: 0 } }
+    ]
+  },
+  {
+    text: "Someone you care about makes a decision you think is genuinely terrible. What do you do?",
+    options: [
+      { text: "Tell them straight — whether they want to hear it or not", scores: { moral: -1, control: 2, risk: 0, loyal: -1, self: 1, drive: 1 } },
+      { text: "Wait until they ask you", scores: { moral: 0, control: 0, risk: 0, loyal: 0, self: 1, drive: 1 } },
+      { text: "Nudge them toward realising it themselves", scores: { moral: 0, control: 1, risk: 0, loyal: 0, self: 1, drive: 1 } },
+      { text: "Support them anyway. It's their choice to make", scores: { moral: 0, control: -2, risk: 0, loyal: -2, self: 0, drive: -1 } }
+    ]
+  },
+  {
+    text: "Given the choice, you'd rather work…",
+    options: [
+      { text: "Alone. Win or lose, it's entirely yours", scores: { moral: 1, control: 2, risk: 1, loyal: 2, self: 1, drive: 1 } },
+      { text: "Leading a small team, with you setting the direction", scores: { moral: 0, control: 2, risk: 0, loyal: 0, self: 1, drive: 1 } },
+      { text: "Inside a clear structure with defined roles", scores: { moral: -1, control: -1, risk: -1, loyal: -1, self: 1, drive: 1 } },
+      { text: "Flexibly, adapting your role as the situation demands", scores: { moral: 1, control: -1, risk: 1, loyal: 0, self: 0, drive: -1 } }
+    ]
+  },
+  {
+    text: "Last one. Which of these sounds most like you?",
+    options: [
+      { text: "I know exactly what I'm doing and why", scores: { moral: 1, control: 2, risk: 0, loyal: 1, self: 2, drive: 2 } },
+      { text: "I have principles, but I know when to be flexible", scores: { moral: 1, control: 1, risk: 1, loyal: 0, self: 1, drive: 0 } },
+      { text: "Everything I do is for the people I care about", scores: { moral: 0, control: 0, risk: 0, loyal: -2, self: 0, drive: -1 } },
+      { text: "Rules exist for a reason. I don't want to be the exception", scores: { moral: -2, control: -1, risk: -1, loyal: -1, self: 1, drive: 1 } }
+    ]
+  }
+];
+
+const CHARACTERS = [
+  {
+    id: 'walter',
+    name: 'Walter White',
+    tagline: '"I am the one who knocks."',
+    moral: 5, control: 5, risk: 3, loyal: 5, self: -4, drive: 3,
+    desc: "You have an extraordinary drive for control and an appetite for outcomes over process. You're intellectually rigorous but carry a dangerous blind spot about your own motivations — you're skilled at wrapping desire in the language of necessity. You believe you're always the one holding the board. Sometimes you are. Sometimes the board has already turned against you.",
+    secDesc: 'Brilliant, domineering, profoundly self-deceived'
+  },
+  {
+    id: 'jesse',
+    name: 'Jesse Pinkman',
+    tagline: '"Yeah, science!"',
+    moral: -3, control: -3, risk: 3, loyal: -4, self: 1, drive: -4,
+    desc: "You're driven by feeling, and the people around you matter deeply. You're not a planner, but in the middle of chaos you hold onto something others lose: a conscience. You make mistakes — real ones — but your guilt is genuine. Your biggest weakness is your heart. It's also the reason you didn't completely break.",
+    secDesc: 'Heart-led, fiercely loyal, morally unbroken'
+  },
+  {
+    id: 'skyler',
+    name: 'Skyler White',
+    tagline: '"Someone has to protect this family from the man who protects this family."',
+    moral: -3, control: 2, risk: -3, loyal: -3, self: 3, drive: 1,
+    desc: "You have a clear-eyed sense of reality and a talent for finding workable paths through impossible situations. You're not a rule-follower for its own sake, but you know exactly where your line is. Your patience is often mistaken for passivity. It isn't. You're waiting for the moment when you actually have leverage.",
+    secDesc: 'Pragmatic, clear-boundaried, quietly resilient'
+  },
+  {
+    id: 'hank',
+    name: 'Hank Schrader',
+    tagline: '"You know who I am? I\'m the guy who knows."',
+    moral: -4, control: 2, risk: 1, loyal: -2, self: 1, drive: 1,
+    desc: "You're a genuine believer in order — not out of naivety, but because you think structure has real value. Your instincts are sharp and your follow-through is strong, though you occasionally underestimate how complicated the people around you really are. In a universe full of moral compromise, you're the closest thing to an actual good guy.",
+    secDesc: 'Instinct-driven, principled, the real hero'
+  },
+  {
+    id: 'mike',
+    name: 'Mike Ehrmantraut',
+    tagline: '"No more half measures."',
+    moral: 3, control: 3, risk: -2, loyal: 1, self: 4, drive: 4,
+    desc: "You're calm, precise, and fully accountable for your choices — even the ones that aren't clean. You may not always occupy the moral high ground, but you never lie to yourself, and you don't cross your own lines. Your loyalty is conditional. The condition is respect. That's not a flaw. It's a standard.",
+    secDesc: 'Cold-eyed, self-aware, professionally unimpeachable'
+  },
+  {
+    id: 'jimmy',
+    name: 'Jimmy McGill / Saul Goodman',
+    tagline: '"It\'s all good, man."',
+    moral: 3, control: 1, risk: 3, loyal: -2, self: 1, drive: -1,
+    desc: "You're clever and magnetic, and you've mastered the art of finding the exit where others see a wall. Deep down you care about people — more than you let on. But you keep reaching for the shortcut, the angle, the move that makes a questionable thing look reasonable. You're not a bad person. You just know exactly how to make bad things look good.",
+    secDesc: 'Charming, resourceful, living in the grey'
+  },
+  {
+    id: 'kim',
+    name: 'Kim Wexler',
+    tagline: '"I have a type. I like criminals."',
+    moral: 1, control: 3, risk: 2, loyal: 0, self: 3, drive: 3,
+    desc: "On the surface you're the picture of discipline and measured thinking. But underneath there's a restlessness, a pull toward the edge that you've kept tightly managed. You know your abilities precisely, and you know your limits — you just sometimes walk up to those limits just to see what's there.",
+    secDesc: 'Razor-sharp, quietly rebellious, in full control — until she isn\'t'
+  },
+  {
+    id: 'gus',
+    name: 'Gus Fring',
+    tagline: '"I have worked too hard to let some psychopath ruin it."',
+    moral: 4, control: 5, risk: -2, loyal: 4, self: 4, drive: 5,
+    desc: "You are the most dangerous kind of person: fully self-aware, fully in control, and fully patient. Your goals are long-range. Your methods are meticulous. Your emotions are tools. Nobody really knows you — and that's entirely by design. You don't play the game. You own the board.",
+    secDesc: 'Supremely controlled, strategic, untouchable'
+  },
+  {
+    id: 'nacho',
+    name: 'Nacho Vargas',
+    tagline: '"I\'m not afraid of you."',
+    moral: 1, control: -2, risk: 1, loyal: -1, self: 4, drive: 1,
+    desc: "You see the situation more clearly than almost anyone around you — which makes it worse. You can see the exit. You just can't reach it. Your self-awareness is not an asset here; it's a form of torture. You protect the people you care about. The cost is entirely yours to carry.",
+    secDesc: 'Lucid, trapped, protecting what matters'
+  },
+  {
+    id: 'howard',
+    name: 'Howard Hamlin',
+    tagline: '"I did everything right."',
+    moral: -3, control: 2, risk: -3, loyal: -2, self: -1, drive: 1,
+    desc: "You believe in the system, you work hard, and you try to do the right thing — and somehow you end up cast as the villain anyway. You have blind spots about yourself, but your investment in doing things properly is genuine. You're the closest thing to a normal person in this universe. In Albuquerque, that's a tragedy.",
+    secDesc: 'Good-faith operator, routinely misread'
+  },
+  {
+    id: 'lalo',
+    name: 'Lalo Salamanca',
+    tagline: '"Nobody moves."',
+    moral: 4, control: 4, risk: 4, loyal: 3, self: 3, drive: 1,
+    desc: "You're magnetic, decisive, and you treat danger like a game worth enjoying. Your loyalty to your people is real and fierce — your treatment of everyone else is another matter entirely. You live in the present. You don't endure the long game the way Gus does; you enjoy the one you're already in.",
+    secDesc: 'Electrifying, lethal, completely in the moment'
+  },
+  {
+    id: 'chuck',
+    name: 'Chuck McGill',
+    tagline: '"The law is sacred."',
+    moral: -5, control: 3, risk: -4, loyal: 3, self: -5, drive: 4,
+    desc: "You are this universe's most exquisitely constructed tragedy: a person who wraps genuine self-deception inside genuine principles. You believe you are defending the law, the truth, the right order of things. You have never looked closely at the jealousy and need for control that actually drive your decisions. You're not a villain. Your self-portrait is just the deepest lie in the room.",
+    secDesc: 'Principled on the surface, profoundly blind within'
+  }
+];
+
+// STATE
+let currentQ = 0;
+let selectedOption = null;
+let scores = { moral: 0, control: 0, risk: 0, loyal: 0, self: 0, drive: 0 };
+
+function startQuiz() {
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('q-counter').textContent = String(currentQ + 1).padStart(2, '0') + ' / 20';
+  document.getElementById('progress-fill').style.width = ((currentQ + 1) / 20 * 100) + '%';
+
+  const wrap = document.getElementById('question-wrap');
+  wrap.style.animation = 'none';
+  void wrap.offsetWidth;
+  wrap.style.animation = 'fadeUp 0.35s ease both';
+
+  document.getElementById('question-text').textContent = q.text;
+
+  const optionsEl = document.getElementById('options');
+  optionsEl.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="opt-letter">${letters[i]}</span><span class="opt-text">${opt.text}</span>`;
+    div.addEventListener('click', () => selectOption(i, div));
+    optionsEl.appendChild(div);
+  });
+
+  selectedOption = null;
+  document.getElementById('btn-next').classList.remove('visible');
+}
+
+function selectOption(index, el) {
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedOption = index;
+  document.getElementById('btn-next').classList.add('visible');
+}
+
+function nextQuestion() {
+  if (selectedOption === null) return;
+  const s = QUESTIONS[currentQ].options[selectedOption].scores;
+  for (const key in s) scores[key] += s[key];
+  currentQ++;
+  if (currentQ < 20) {
+    renderQuestion();
+  } else {
+    showScreen('loading');
+    setTimeout(showResult, 1800);
+  }
+}
+
+function computeResults() {
+  const dims = ['moral', 'control', 'risk', 'loyal', 'self', 'drive'];
+  const maxPossible = { moral: 24, control: 24, risk: 20, loyal: 20, self: 22, drive: 20 };
+
+  const normalized = {};
+  dims.forEach(d => {
+    normalized[d] = Math.max(-5, Math.min(5, (scores[d] / maxPossible[d]) * 5));
+  });
+
+  const maxDist = Math.sqrt(6 * Math.pow(10, 2));
+
+  const results = CHARACTERS.map(char => {
+    let distSq = 0;
+    dims.forEach(d => { distSq += Math.pow(normalized[d] - char[d], 2); });
+    const dist = Math.sqrt(distSq);
+    const similarity = Math.max(0, 1 - dist / maxDist);
+    return { char, similarity, dist };
+  });
+
+  results.sort((a, b) => b.similarity - a.similarity);
+
+  const best = results[0].similarity;
+  const worst = results[results.length - 1].similarity;
+  const range = best - worst || 1;
+
+  return results.map(r => {
+    const scaled = 15 + ((r.similarity - worst) / range) * 80;
+    return { ...r, pct: Math.round(scaled) };
+  });
+}
+
+function showResult() {
+  const results = computeResults();
+  const primary = results[0];
+  const secondary = results[1];
+
+  document.getElementById('result-name').innerHTML = primary.char.name.replace(' ', '<br><span class="gold">') + '</span>';
+  document.getElementById('result-tagline').textContent = primary.char.tagline;
+  document.getElementById('match-pct').textContent = primary.pct + '%';
+  document.getElementById('result-desc').textContent = primary.char.desc;
+
+  document.getElementById('sec-pct').textContent = secondary.pct + '%';
+  document.getElementById('sec-name').textContent = secondary.char.name;
+  document.getElementById('sec-desc').textContent = secondary.char.secDesc;
+
+  const charList = document.getElementById('char-list');
+  charList.innerHTML = '';
+  results.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'char-row';
+    const isPrimary = i === 0;
+    row.innerHTML = `
+      <div class="char-name-col">${r.char.name}</div>
+      <div class="char-pct-bar-wrap">
+        <div class="char-pct-bar ${isPrimary ? 'primary' : ''}" style="width:0%" data-pct="${r.pct}"></div>
+      </div>
+      <div class="char-pct-num ${isPrimary ? 'primary' : ''}">${r.pct}%</div>
+    `;
+    charList.appendChild(row);
+  });
+
+  showScreen('result');
+
+  setTimeout(() => {
+    document.querySelectorAll('.char-pct-bar').forEach(bar => {
+      bar.style.width = bar.dataset.pct + '%';
+    });
+  }, 300);
+
+  setTimeout(() => drawRadar(), 400);
+}
+
+function drawRadar() {
+  const canvas = document.getElementById('radar-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2;
+  const R = 110;
+  const dims = [
+    { key: 'moral', label: 'Moral flexibility' },
+    { key: 'control', label: 'Control' },
+    { key: 'risk', label: 'Risk appetite' },
+    { key: 'loyal', label: 'Self-direction' },
+    { key: 'self', label: 'Self-awareness' },
+    { key: 'drive', label: 'Rational drive' }
+  ];
+  const n = dims.length;
+
+  ctx.clearRect(0, 0, W, H);
+
+  for (let level = 1; level <= 5; level++) {
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+      const r = (level / 5) * R;
+      const x = cx + Math.cos(angle) * r;
+      const y = cy + Math.sin(angle) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = level === 5 ? 'rgba(90,86,72,0.5)' : 'rgba(60,56,44,0.5)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  }
+
+  dims.forEach((d, i) => {
+    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(angle) * R, cy + Math.sin(angle) * R);
+    ctx.strokeStyle = 'rgba(60,56,44,0.6)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  });
+
+  const maxPossible = { moral: 24, control: 24, risk: 20, loyal: 20, self: 22, drive: 20 };
+  ctx.beginPath();
+  dims.forEach((d, i) => {
+    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const val = (scores[d.key] / maxPossible[d.key]) * 5;
+    const normalized = (val + 5) / 10;
+    const r = normalized * R;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(200,168,75,0.15)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(200,168,75,0.8)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  dims.forEach((d, i) => {
+    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const val = (scores[d.key] / maxPossible[d.key]) * 5;
+    const normalized = (val + 5) / 10;
+    const r = normalized * R;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#c8a84b';
+    ctx.fill();
+  });
+
+  ctx.font = '11px "DM Sans", sans-serif';
+  ctx.fillStyle = 'rgba(154,148,133,0.9)';
+  ctx.textAlign = 'center';
+  dims.forEach((d, i) => {
+    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const labelR = R + 26;
+    const x = cx + Math.cos(angle) * labelR;
+    const y = cy + Math.sin(angle) * labelR + 4;
+    ctx.fillText(d.label, x, y);
+  });
+}
+
+function restartQuiz() {
+  currentQ = 0;
+  selectedOption = null;
+  scores = { moral: 0, control: 0, risk: 0, loyal: 0, self: 0, drive: 0 };
+  showScreen('intro');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你是毒师宇宙哪个角色？</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Serif+SC:wght@300;400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a08;
+    --bg2: #111110;
+    --bg3: #1a1a17;
+    --gold: #c8a84b;
+    --gold-dim: #8a7235;
+    --red: #8b2020;
+    --red-bright: #c0392b;
+    --text: #e8e4d8;
+    --text-dim: #9a9485;
+    --text-muted: #5a5648;
+    --border: #2a2a24;
+    --border-bright: #3a3a30;
+    --white: #f0ece0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Serif SC', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 24px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── INTRO SCREEN ── */
+  #intro {
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    text-align: center;
+    gap: 0;
+  }
+
+  .intro-eyebrow {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 4px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .intro-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 88px);
+    line-height: 0.92;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 8px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .intro-title span {
+    color: var(--gold);
+    display: block;
+  }
+
+  .intro-subtitle {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 300;
+    letter-spacing: 1px;
+    margin-bottom: 56px;
+    margin-top: 20px;
+    animation: fadeUp 0.8s 0.2s ease both;
+    line-height: 1.8;
+  }
+
+  .divider {
+    width: 48px;
+    height: 1px;
+    background: var(--gold-dim);
+    margin: 0 auto 32px;
+    animation: fadeUp 0.8s 0.25s ease both;
+  }
+
+  .btn-start {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: var(--bg);
+    background: var(--gold);
+    border: none;
+    padding: 16px 56px;
+    cursor: pointer;
+    transition: all 0.2s;
+    animation: fadeUp 0.8s 0.3s ease both;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .btn-start:hover {
+    background: var(--white);
+    transform: translateY(-2px);
+  }
+
+  .intro-note {
+    margin-top: 20px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz {
+    padding-top: 48px;
+    padding-bottom: 80px;
+    min-height: 100vh;
+  }
+
+  .quiz-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 48px;
+  }
+
+  .q-counter {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--gold-dim);
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    margin: 0 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--gold);
+    transition: width 0.4s ease;
+  }
+
+  .q-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+  }
+
+  .question-wrap {
+    animation: fadeUp 0.35s ease both;
+  }
+
+  .question-text {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--white);
+    margin-bottom: 36px;
+    letter-spacing: 0.3px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    cursor: pointer;
+    transition: all 0.18s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gold);
+    transform: scaleY(0);
+    transition: transform 0.18s;
+    transform-origin: bottom;
+  }
+
+  .option:hover {
+    border-color: var(--border-bright);
+    background: var(--bg3);
+  }
+
+  .option:hover::before {
+    transform: scaleY(1);
+  }
+
+  .option.selected {
+    border-color: var(--gold-dim);
+    background: var(--bg3);
+  }
+
+  .option.selected::before {
+    transform: scaleY(1);
+    background: var(--gold);
+  }
+
+  .opt-letter {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: var(--gold-dim);
+    min-width: 20px;
+    padding-top: 1px;
+    transition: color 0.18s;
+  }
+
+  .option.selected .opt-letter,
+  .option:hover .opt-letter {
+    color: var(--gold);
+  }
+
+  .opt-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    font-weight: 300;
+    transition: color 0.18s;
+  }
+
+  .option.selected .opt-text,
+  .option:hover .opt-text {
+    color: var(--text);
+  }
+
+  .btn-next {
+    margin-top: 40px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: var(--bg);
+    background: var(--gold);
+    border: none;
+    padding: 14px 48px;
+    cursor: pointer;
+    transition: all 0.2s;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    display: none;
+  }
+
+  .btn-next:hover {
+    background: var(--white);
+  }
+
+  .btn-next.visible {
+    display: block;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  /* ── LOADING ── */
+  #loading {
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    text-align: center;
+    gap: 24px;
+  }
+
+  .loading-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 4px;
+    color: var(--gold-dim);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .loading-bars {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+    height: 32px;
+  }
+
+  .loading-bar {
+    width: 4px;
+    background: var(--gold);
+    border-radius: 2px;
+    animation: barPulse 1.2s ease-in-out infinite;
+  }
+
+  .loading-bar:nth-child(1) { animation-delay: 0s; }
+  .loading-bar:nth-child(2) { animation-delay: 0.15s; }
+  .loading-bar:nth-child(3) { animation-delay: 0.3s; }
+  .loading-bar:nth-child(4) { animation-delay: 0.45s; }
+  .loading-bar:nth-child(5) { animation-delay: 0.6s; }
+
+  @keyframes barPulse {
+    0%, 100% { height: 8px; opacity: 0.3; }
+    50% { height: 32px; opacity: 1; }
+  }
+
+  /* ── RESULT SCREEN ── */
+  #result {
+    padding-top: 56px;
+    padding-bottom: 80px;
+  }
+
+  .result-eyebrow {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .result-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 9vw, 80px);
+    line-height: 0.95;
+    color: var(--white);
+    margin-bottom: 6px;
+    animation: fadeUp 0.6s 0.05s ease both;
+  }
+
+  .result-name .gold { color: var(--gold); }
+
+  .result-tagline {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 300;
+    letter-spacing: 2px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .result-match-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s 0.15s ease both;
+  }
+
+  .match-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .match-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    line-height: 1.6;
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+
+  .result-desc {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--text-dim);
+    font-weight: 300;
+    border-left: 2px solid var(--gold-dim);
+    padding-left: 20px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  /* secondary match */
+  .secondary-block {
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s 0.25s ease both;
+  }
+
+  .sec-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--text-dim);
+    line-height: 1;
+    min-width: 72px;
+  }
+
+  .sec-info {}
+
+  .sec-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    font-family: 'Noto Sans SC', sans-serif;
+    margin-bottom: 4px;
+  }
+
+  .sec-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--text);
+    letter-spacing: 1px;
+  }
+
+  .sec-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.6;
+    margin-top: 4px;
+  }
+
+  /* radar chart */
+  .radar-section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .section-label {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .radar-wrap {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* all characters match */
+  .all-chars {
+    animation: fadeUp 0.6s 0.35s ease both;
+    margin-bottom: 48px;
+  }
+
+  .char-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .char-row:first-child { border-top: 1px solid var(--border); }
+
+  .char-pct-bar-wrap {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+    position: relative;
+  }
+
+  .char-pct-bar {
+    height: 100%;
+    background: var(--gold-dim);
+    transition: width 1s ease;
+  }
+
+  .char-pct-bar.primary { background: var(--gold); }
+
+  .char-name-col {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 300;
+    min-width: 110px;
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+
+  .char-pct-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    color: var(--text-muted);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  .char-pct-num.primary { color: var(--gold); }
+
+  .btn-retry {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 14px 40px;
+    cursor: pointer;
+    transition: all 0.2s;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .btn-retry:hover {
+    border-color: var(--gold-dim);
+    color: var(--gold);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  @media (max-width: 480px) {
+    .option { padding: 14px 16px; }
+    .question-text { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- INTRO -->
+  <div id="intro" class="screen active">
+    <div class="intro-eyebrow">Breaking Bad · Better Call Saul 宇宙</div>
+    <div class="intro-title">你是<span class="gold">哪个</span>角色？</div>
+    <div class="intro-subtitle">20道题，揭示你与毒师宇宙角色的深层契合<br>没有对错，只有真实</div>
+    <div class="divider"></div>
+    <button class="btn-start" onclick="startQuiz()">开始测试</button>
+    <div class="intro-note">约需 3 分钟</div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="screen">
+    <div class="quiz-top">
+      <div class="q-counter" id="q-counter">01 / 20</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:5%"></div></div>
+      <div class="q-label">性格测试</div>
+    </div>
+    <div class="question-wrap" id="question-wrap">
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options"></div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">下一题</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loading" class="screen">
+    <div class="loading-title">分析中</div>
+    <div class="loading-bars">
+      <div class="loading-bar"></div>
+      <div class="loading-bar"></div>
+      <div class="loading-bar"></div>
+      <div class="loading-bar"></div>
+      <div class="loading-bar"></div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="screen">
+    <div class="result-eyebrow">你的主人格</div>
+    <div class="result-name" id="result-name"></div>
+    <div class="result-tagline" id="result-tagline"></div>
+    <div class="result-match-primary">
+      <div class="match-pct" id="match-pct"></div>
+      <div class="match-label">契合度<br>主人格</div>
+    </div>
+    <div class="result-desc" id="result-desc"></div>
+
+    <div class="secondary-block">
+      <div class="sec-pct" id="sec-pct"></div>
+      <div class="sec-info">
+        <div class="sec-label">次人格契合</div>
+        <div class="sec-name" id="sec-name"></div>
+        <div class="sec-desc" id="sec-desc"></div>
+      </div>
+    </div>
+
+    <div class="radar-section">
+      <div class="section-label">你的性格维度</div>
+      <div class="radar-wrap">
+        <canvas id="radar-canvas" width="320" height="320"></canvas>
+      </div>
+    </div>
+
+    <div class="all-chars">
+      <div class="section-label">所有角色契合度</div>
+      <div id="char-list"></div>
+    </div>
+
+    <button class="btn-retry" onclick="restartQuiz()">重新测试</button>
+  </div>
+
+</div>
+
+<script>
+// ── DATA ──
+
+const QUESTIONS = [
+  {
+    text: "你的好朋友在一场重要比赛中作弊赢了，只有你知道。你会怎么做？",
+    options: [
+      { text: "私下告诉他这样不对，让他主动坦白", scores: { moral: -2, control: 1, risk: 0, loyal: -1, self: 1, drive: 0 } },
+      { text: "替他保密——友情比规则重要", scores: { moral: 1, control: 0, risk: 0, loyal: -2, self: 0, drive: -1 } },
+      { text: "举报，规则对所有人都应该一样", scores: { moral: -2, control: 0, risk: 0, loyal: 2, self: 1, drive: 2 } },
+      { text: "什么都不做，这不是你的事", scores: { moral: 1, control: -1, risk: -1, loyal: 1, self: 0, drive: 1 } }
+    ]
+  },
+  {
+    text: "团队项目进展不顺，你最自然的反应是？",
+    options: [
+      { text: "接手主导，重新分配任务", scores: { moral: 0, control: 2, risk: 1, loyal: 1, self: 0, drive: 1 } },
+      { text: "找到问题根源，提出系统性解决方案", scores: { moral: 0, control: 1, risk: 0, loyal: 0, self: 2, drive: 2 } },
+      { text: "先安抚团队情绪，再想办法", scores: { moral: 0, control: -1, risk: 0, loyal: -1, self: 0, drive: -2 } },
+      { text: "跟着团队走，不想制造摩擦", scores: { moral: 0, control: -2, risk: -1, loyal: -1, self: -1, drive: -1 } }
+    ]
+  },
+  {
+    text: "你做了一个回头看有点问题的决定，但结果还不错。你怎么看这件事？",
+    options: [
+      { text: "结果好就是好，当时的判断没错", scores: { moral: 2, control: 1, risk: 1, loyal: 1, self: -2, drive: 1 } },
+      { text: "过程有瑕疵，但我清楚自己在做什么", scores: { moral: 1, control: 1, risk: 0, loyal: 0, self: 2, drive: 1 } },
+      { text: "有点不安，但说服自己这是必要的", scores: { moral: 1, control: 0, risk: 0, loyal: 0, self: -1, drive: 0 } },
+      { text: "会认真反思，下次不想再走这条路", scores: { moral: -2, control: -1, risk: -1, loyal: -1, self: 1, drive: -1 } }
+    ]
+  },
+  {
+    text: "一个机会出现了——回报很高，但成功率只有三成。你会？",
+    options: [
+      { text: "直接上，高风险才有高回报", scores: { moral: 1, control: 1, risk: 2, loyal: 1, self: 0, drive: 0 } },
+      { text: "想办法把成功率先提到六成再动手", scores: { moral: 0, control: 2, risk: -1, loyal: 0, self: 2, drive: 2 } },
+      { text: "找人合作分担风险", scores: { moral: 0, control: -1, risk: 0, loyal: -1, self: 0, drive: 0 } },
+      { text: "放弃，不值得赌", scores: { moral: -1, control: 0, risk: -2, loyal: 0, self: 1, drive: 1 } }
+    ]
+  },
+  {
+    text: "你在一家公司工作多年，突然有机会跳槽去竞争对手，薪水翻倍。你会？",
+    options: [
+      { text: "去，机会不等人，对自己的未来负责", scores: { moral: 1, control: 1, risk: 1, loyal: 2, self: 1, drive: 1 } },
+      { text: "很想去，但会先想想对现有团队的影响", scores: { moral: -1, control: 0, risk: 0, loyal: -1, self: 0, drive: -1 } },
+      { text: "留下，稳定和忠诚比薪水重要", scores: { moral: -1, control: -1, risk: -2, loyal: -2, self: 0, drive: -1 } },
+      { text: "谈判，用这个offer让现公司加薪", scores: { moral: 1, control: 1, risk: 1, loyal: 1, self: 1, drive: 1 } }
+    ]
+  },
+  {
+    text: "朋友说你最近变了，变得有点陌生。你的第一反应是？",
+    options: [
+      { text: "认真想想，可能他说得有道理", scores: { moral: -1, control: -1, risk: 0, loyal: -1, self: 2, drive: 0 } },
+      { text: "有点刺耳，但我知道自己在经历什么", scores: { moral: 0, control: 1, risk: 0, loyal: 1, self: 2, drive: 1 } },
+      { text: "觉得他不理解你，解释一下背景", scores: { moral: 0, control: 1, risk: 0, loyal: 1, self: -1, drive: 0 } },
+      { text: "无所谓，人本来就会变", scores: { moral: 1, control: 0, risk: 1, loyal: 2, self: -1, drive: 1 } }
+    ]
+  },
+  {
+    text: "你发现一个法律灰色地带，利用它完全合法，但明显违背了规则的初衷。你会？",
+    options: [
+      { text: "用，规则没禁止就是可以", scores: { moral: 2, control: 1, risk: 1, loyal: 1, self: 0, drive: 1 } },
+      { text: "用，但设一条自己的底线", scores: { moral: 1, control: 1, risk: 1, loyal: 0, self: 1, drive: 1 } },
+      { text: "不用，这种事迟早出问题", scores: { moral: -1, control: 0, risk: -1, loyal: 0, self: 1, drive: 1 } },
+      { text: "不用，这不是正确的做法", scores: { moral: -2, control: -1, risk: -1, loyal: -1, self: 0, drive: 0 } }
+    ]
+  },
+  {
+    text: "你和一个重要的人意见完全相左，你们僵住了。你通常会？",
+    options: [
+      { text: "坚持自己的立场，等对方想通", scores: { moral: 0, control: 2, risk: 0, loyal: 1, self: 0, drive: 1 } },
+      { text: "找一个双方都能接受的方案", scores: { moral: -1, control: 0, risk: 0, loyal: -1, self: 1, drive: 0 } },
+      { text: "退让，关系比对错重要", scores: { moral: -1, control: -2, risk: -1, loyal: -2, self: 0, drive: -1 } },
+      { text: "暂时搁置，等时机再说", scores: { moral: 0, control: 0, risk: -1, loyal: 0, self: 1, drive: 1 } }
+    ]
+  },
+  {
+    text: "你用了一个不太光彩的手段达到了目的。事后你会对自己说什么？",
+    options: [
+      { text: "我只是做了别人不敢做的事", scores: { moral: 2, control: 1, risk: 1, loyal: 2, self: -2, drive: 1 } },
+      { text: "这是非常情况，我清楚代价", scores: { moral: 1, control: 1, risk: 1, loyal: 1, self: 2, drive: 2 } },
+      { text: "有点难受，但已经过去了", scores: { moral: 0, control: 0, risk: 0, loyal: 0, self: -1, drive: -1 } },
+      { text: "这不像我，我需要重新想想", scores: { moral: -2, control: -1, risk: -1, loyal: -1, self: 1, drive: -1 } }
+    ]
+  },
+  {
+    text: "面对一个重大决定，你更依赖？",
+    options: [
+      { text: "直觉，想太多反而误事", scores: { moral: 0, control: 0, risk: 1, loyal: 0, self: -1, drive: -2 } },
+      { text: "数据和逻辑，情绪靠不住", scores: { moral: 0, control: 1, risk: -1, loyal: 1, self: 2, drive: 2 } },
+      { text: "身边人的意见", scores: { moral: 0, control: -1, risk: 0, loyal: -2, self: 0, drive: -1 } },
+      { text: "反复推演最坏的情况", scores: { moral: 0, control: 1, risk: -2, loyal: 0, self: 2, drive: 2 } }
+    ]
+  },
+  {
+    text: "你帮一个朋友解决了麻烦，但他完全没意识到你做了什么。你会？",
+    options: [
+      { text: "无所谓，结果好就行", scores: { moral: 0, control: 1, risk: 0, loyal: 0, self: 2, drive: 2 } },
+      { text: "希望他知道，但不会主动说", scores: { moral: 0, control: 0, risk: 0, loyal: -1, self: 1, drive: 0 } },
+      { text: "直接告诉他，这样不公平", scores: { moral: -1, control: 0, risk: 0, loyal: -1, self: 0, drive: -1 } },
+      { text: "有点失落，但不会说出口", scores: { moral: -1, control: -1, risk: 0, loyal: -1, self: 0, drive: -2 } }
+    ]
+  },
+  {
+    text: "你为了保护某人说了谎，谎言没被发现。你怎么看这件事？",
+    options: [
+      { text: "必要的谎言不是谎言", scores: { moral: 2, control: 1, risk: 1, loyal: -1, self: -1, drive: 1 } },
+      { text: "是谎言，但我愿意承担这个选择", scores: { moral: 1, control: 1, risk: 0, loyal: -1, self: 2, drive: 1 } },
+      { text: "有点后悔，但当时没有别的办法", scores: { moral: 0, control: -1, risk: 0, loyal: -1, self: 0, drive: -1 } },
+      { text: "很不舒服，诚实对我来说很重要", scores: { moral: -2, control: -1, risk: -1, loyal: -2, self: 1, drive: 0 } }
+    ]
+  },
+  {
+    text: "你有一个大计划，但实现它需要牺牲一段重要的关系。你会？",
+    options: [
+      { text: "推进计划，有些事比感情更重要", scores: { moral: 2, control: 2, risk: 1, loyal: 2, self: 1, drive: 2 } },
+      { text: "想办法两全，不到最后不放弃", scores: { moral: 0, control: 1, risk: 0, loyal: -1, self: 1, drive: 0 } },
+      { text: "放弃计划，这段关系值得保留", scores: { moral: -1, control: -1, risk: -1, loyal: -2, self: 0, drive: -2 } },
+      { text: "先搁置，等时机更成熟", scores: { moral: 0, control: 0, risk: -1, loyal: 0, self: 1, drive: 1 } }
+    ]
+  },
+  {
+    text: "有人在会议上公开否定了你的方案。你的第一反应是？",
+    options: [
+      { text: "当场反驳，用数据和逻辑说服他", scores: { moral: 0, control: 2, risk: 1, loyal: 1, self: 1, drive: 2 } },
+      { text: "压下情绪，会后再单独沟通", scores: { moral: 0, control: 1, risk: 0, loyal: 0, self: 2, drive: 1 } },
+      { text: "认真听，也许他有道理", scores: { moral: -1, control: -1, risk: 0, loyal: -1, self: 1, drive: 0 } },
+      { text: "沉默，但心里记住了", scores: { moral: 1, control: 1, risk: 0, loyal: 1, self: 1, drive: 1 } }
+    ]
+  },
+  {
+    text: "你最近的某些行为可能伤害了一个在乎你的人，但你当时没有意识到。现在你会？",
+    options: [
+      { text: "主动道歉，承认自己没有考虑周全", scores: { moral: -1, control: -1, risk: 0, loyal: -2, self: 2, drive: -1 } },
+      { text: "解释当时的处境，希望对方理解", scores: { moral: 0, control: 0, risk: 0, loyal: 0, self: 0, drive: 0 } },
+      { text: "觉得对方太敏感，不太想处理", scores: { moral: 1, control: 1, risk: 0, loyal: 2, self: -2, drive: 1 } },
+      { text: "内疚但不知道怎么开口", scores: { moral: -1, control: -1, risk: 0, loyal: -1, self: 0, drive: -2 } }
+    ]
+  },
+  {
+    text: "你有能力阻止一件你认为错误的事，但阻止它需要越权。你会？",
+    options: [
+      { text: "越权，结果比程序重要", scores: { moral: 2, control: 2, risk: 1, loyal: 1, self: 0, drive: 1 } },
+      { text: "在权限内尽力，超出就算了", scores: { moral: 0, control: 0, risk: -1, loyal: 0, self: 1, drive: 1 } },
+      { text: "先找有权限的人，实在不行再说", scores: { moral: -1, control: -1, risk: -1, loyal: -1, self: 1, drive: 0 } },
+      { text: "不越权，规矩不能随便破", scores: { moral: -2, control: -1, risk: -2, loyal: -1, self: 0, drive: 1 } }
+    ]
+  },
+  {
+    text: "回顾过去，你做过最冒险的决定带来了什么？",
+    options: [
+      { text: "改变了我的人生轨迹，值得", scores: { moral: 1, control: 1, risk: 2, loyal: 1, self: 1, drive: 1 } },
+      { text: "有得有失，但我对结果有预判", scores: { moral: 0, control: 1, risk: 1, loyal: 0, self: 2, drive: 2 } },
+      { text: "差点失控，有点后怕", scores: { moral: -1, control: -1, risk: -1, loyal: -1, self: 1, drive: -1 } },
+      { text: "我很少做真正冒险的决定", scores: { moral: -1, control: 0, risk: -2, loyal: -1, self: 0, drive: 0 } }
+    ]
+  },
+  {
+    text: "一个你在乎的人做了一个你认为很糟糕的决定。你会？",
+    options: [
+      { text: "直接说，不管他愿不愿意听", scores: { moral: -1, control: 2, risk: 0, loyal: -1, self: 1, drive: 1 } },
+      { text: "等他来问你再说", scores: { moral: 0, control: 0, risk: 0, loyal: 0, self: 1, drive: 1 } },
+      { text: "想办法让他自己意识到", scores: { moral: 0, control: 1, risk: 0, loyal: 0, self: 1, drive: 1 } },
+      { text: "支持他，选择是他的", scores: { moral: 0, control: -2, risk: 0, loyal: -2, self: 0, drive: -1 } }
+    ]
+  },
+  {
+    text: "如果可以选择，你更愿意？",
+    options: [
+      { text: "自己一个人做，成败都是自己的", scores: { moral: 1, control: 2, risk: 1, loyal: 2, self: 1, drive: 1 } },
+      { text: "带一个小团队，方向由我定", scores: { moral: 0, control: 2, risk: 0, loyal: 0, self: 1, drive: 1 } },
+      { text: "在一个有明确分工的系统里执行", scores: { moral: -1, control: -1, risk: -1, loyal: -1, self: 1, drive: 1 } },
+      { text: "灵活配合，看情况调整角色", scores: { moral: 1, control: -1, risk: 1, loyal: 0, self: 0, drive: -1 } }
+    ]
+  },
+  {
+    text: "最后一题——哪句话最像你？",
+    options: [
+      { text: "我知道自己在做什么，也知道为什么", scores: { moral: 1, control: 2, risk: 0, loyal: 1, self: 2, drive: 2 } },
+      { text: "我有原则，但我也懂得变通", scores: { moral: 1, control: 1, risk: 1, loyal: 0, self: 1, drive: 0 } },
+      { text: "我做的一切都是为了保护我在乎的人", scores: { moral: 0, control: 0, risk: 0, loyal: -2, self: 0, drive: -1 } },
+      { text: "规则存在是有原因的，我不想成为例外", scores: { moral: -2, control: -1, risk: -1, loyal: -1, self: 1, drive: 1 } }
+    ]
+  }
+];
+
+// Characters: moral(-5~5), control(-5~5), risk(-5~5), loyal(-5~5), self(-5~5), drive(-5~5)
+// positive = 目的型/主导/冒险/自我/清醒/理性
+const CHARACTERS = [
+  {
+    id: 'walter',
+    name: 'Walter White',
+    tagline: '我是主宰者',
+    moral: 5, control: 5, risk: 3, loyal: 5, self: -4, drive: 3,
+    desc: '你拥有极强的目的驱动力和掌控欲，智识上高度理性，却在自我认知上存在深刻的盲区。你擅长将欲望包裹成正当理由，并相信自己始终是棋局的执棋者——即便棋子已经反噬了你。',
+    secDesc: '聪明、强势、自欺欺人的执行者'
+  },
+  {
+    id: 'jesse',
+    name: 'Jesse Pinkman',
+    tagline: '良心从未真正沉默',
+    moral: -3, control: -3, risk: 3, loyal: -4, self: 1, drive: -4,
+    desc: '你被情感驱动，对身边的人有着真实而深切的忠诚。你不擅长规划，却在混乱中保有底线；你会犯错，但你的悔恨是真实的。你的弱点是你的心，但也是你最终没有完全崩塌的原因。',
+    secDesc: '情感驱动、忠于关系的迷途者'
+  },
+  {
+    id: 'skyler',
+    name: 'Skyler White',
+    tagline: '务实是另一种形式的勇气',
+    moral: -3, control: 2, risk: -3, loyal: -3, self: 3, drive: 1,
+    desc: '你有清醒的现实感，善于在夹缝中寻找可行路径。你不是规则的盲目信徒，但你知道红线在哪里。你的隐忍常被误读为软弱，但那只是你在等待真正有把握的时机。',
+    secDesc: '务实、边界清晰的现实主义者'
+  },
+  {
+    id: 'hank',
+    name: 'Hank Schrader',
+    tagline: '相信直觉，也相信规则',
+    moral: -4, control: 2, risk: 1, loyal: -2, self: 1, drive: 1,
+    desc: '你是规则的真实信徒——不是因为软弱，而是因为你相信秩序本身有价值。你的直觉敏锐，行动力强，但有时会低估对手的复杂性。你是那种真正意义上的"好人"，在一个坏人遍地的宇宙里。',
+    secDesc: '直觉型的规则守护者'
+  },
+  {
+    id: 'mike',
+    name: 'Mike Ehrmantraut',
+    tagline: '专业本身就是一种道德',
+    moral: 3, control: 3, risk: -2, loyal: 1, self: 4, drive: 4,
+    desc: '你冷静、精准，对自己的每一个选择都清醒负责。你可能不总是站在道德高地，但你从不自欺，也从不越过自己设定的底线。你的忠诚是有条件的，而这个条件叫做尊重。',
+    secDesc: '冷静清醒的职业主义者'
+  },
+  {
+    id: 'jimmy',
+    name: 'Jimmy McGill / Saul Goodman',
+    tagline: '规则是写给不懂变通的人的',
+    moral: 3, control: 1, risk: 3, loyal: -2, self: 1, drive: -1,
+    desc: '你聪明、有魅力，擅长在规则的裂缝里找到出路。你骨子里在乎人，但又总是用灰色手段行事——这个矛盾构成了你。你不是坏人，但你很清楚如何让坏事看起来合理。',
+    secDesc: '魅力十足的灰色地带行者'
+  },
+  {
+    id: 'kim',
+    name: 'Kim Wexler',
+    tagline: '理性之下藏着一个叛逆者',
+    moral: 1, control: 3, risk: 2, loyal: 0, self: 3, drive: 3,
+    desc: '你表面上是理性、自律的完美主义者，但内心深处有一股压抑已久的叛逆冲动。你对自己的能力非常清醒，也知道自己的边界在哪里——只是有时候你会故意走到边界处看一看。',
+    secDesc: '理性外壳下的隐性冒险者'
+  },
+  {
+    id: 'gus',
+    name: 'Gus Fring',
+    tagline: '耐心是最锋利的武器',
+    moral: 4, control: 5, risk: -2, loyal: 4, self: 4, drive: 5,
+    desc: '你是这个宇宙里最危险的类型：极度清醒、极度自控、极度有耐心。你的目标长远，手段精密，情绪永远是服务于目的的工具。没有人真正了解你，而这正是你的设计。',
+    secDesc: '极致自控的长线谋略者'
+  },
+  {
+    id: 'nacho',
+    name: 'Nacho Vargas',
+    tagline: '夹缝中的清醒是最沉重的负担',
+    moral: 1, control: -2, risk: 1, loyal: -1, self: 4, drive: 1,
+    desc: '你比任何人都清楚自己身处的处境，却偏偏没有足够的权力改变它。你的清醒不是资产，是折磨——因为你看得见出口，却出不去。你保护你在乎的人，但代价由你一个人扛。',
+    secDesc: '清醒而无力的夹缝求生者'
+  },
+  {
+    id: 'howard',
+    name: 'Howard Hamlin',
+    tagline: '体制内的好人，最容易被误解',
+    moral: -3, control: 2, risk: -3, loyal: -2, self: -1, drive: 1,
+    desc: '你相信体制，努力做正确的事，却总是被误读成反派。你的自我认知有盲区，但你真实地在乎规则和形象。你是这个宇宙里最接近"正常人"的角色，而这正是你的悲剧所在。',
+    secDesc: '被误解的体制内守法者'
+  },
+  {
+    id: 'lalo',
+    name: 'Lalo Salamanca',
+    tagline: '危险的人不需要理由',
+    moral: 4, control: 4, risk: 4, loyal: 3, self: 3, drive: 1,
+    desc: '你充满魅力，行事果断，把危险当作游戏来享受。你对自己的人有真实的忠诚，对敌人则毫无怜悯。你活在当下，享受过程，而不是像Gus那样为了十年后的棋局忍耐今天。',
+    secDesc: '享受危险的魅力型掌控者'
+  },
+  {
+    id: 'chuck',
+    name: 'Chuck McGill',
+    tagline: '道德的旗帜下，藏着最深的嫉妒',
+    moral: -5, control: 3, risk: -4, loyal: 3, self: -5, drive: 4,
+    desc: '你是这个宇宙里最精妙的悲剧：一个用真实原则包裹虚假自我认知的人。你相信自己在维护法律的尊严，却从未正视过嫉妒和控制欲在你决策中扮演的角色。你不是坏人，但你对自己的认知，是这里所有人里最深的谎言。',
+    secDesc: '道德外壳下的深层自欺者'
+  }
+];
+
+// ── STATE ──
+let currentQ = 0;
+let answers = [];
+let selectedOption = null;
+
+// dimension totals
+let scores = { moral: 0, control: 0, risk: 0, loyal: 0, self: 0, drive: 0 };
+
+function startQuiz() {
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('q-counter').textContent = String(currentQ + 1).padStart(2, '0') + ' / 20';
+  document.getElementById('progress-fill').style.width = ((currentQ + 1) / 20 * 100) + '%';
+
+  const wrap = document.getElementById('question-wrap');
+  wrap.style.animation = 'none';
+  void wrap.offsetWidth;
+  wrap.style.animation = 'fadeUp 0.35s ease both';
+
+  document.getElementById('question-text').textContent = q.text;
+
+  const optionsEl = document.getElementById('options');
+  optionsEl.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="opt-letter">${letters[i]}</span><span class="opt-text">${opt.text}</span>`;
+    div.addEventListener('click', () => selectOption(i, div));
+    optionsEl.appendChild(div);
+  });
+
+  selectedOption = null;
+  document.getElementById('btn-next').classList.remove('visible');
+}
+
+function selectOption(index, el) {
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedOption = index;
+  document.getElementById('btn-next').classList.add('visible');
+}
+
+function nextQuestion() {
+  if (selectedOption === null) return;
+
+  const s = QUESTIONS[currentQ].options[selectedOption].scores;
+  for (const key in s) scores[key] += s[key];
+
+  currentQ++;
+  if (currentQ < 20) {
+    renderQuestion();
+  } else {
+    showScreen('loading');
+    setTimeout(showResult, 1800);
+  }
+}
+
+function computeResults() {
+  const dims = ['moral', 'control', 'risk', 'loyal', 'self', 'drive'];
+  const maxPossible = { moral: 24, control: 24, risk: 20, loyal: 20, self: 22, drive: 20 };
+
+  // Normalize user scores to -5..5
+  const normalized = {};
+  dims.forEach(d => {
+    normalized[d] = Math.max(-5, Math.min(5, (scores[d] / maxPossible[d]) * 5));
+  });
+
+  // Max possible distance between two points in 6D space where each dim is -5..5
+  const maxDist = Math.sqrt(6 * Math.pow(10, 2)); // sqrt(600) ≈ 24.5
+
+  const results = CHARACTERS.map(char => {
+    let distSq = 0;
+    dims.forEach(d => {
+      distSq += Math.pow(normalized[d] - char[d], 2);
+    });
+    const dist = Math.sqrt(distSq);
+    // similarity: 1 = perfect match, 0 = furthest possible
+    const similarity = Math.max(0, 1 - dist / maxDist);
+    return { char, similarity, dist };
+  });
+
+  // Sort best match first
+  results.sort((a, b) => b.similarity - a.similarity);
+
+  // Scale so best match = ~75-95%, preserving relative gaps
+  const best = results[0].similarity;
+  const worst = results[results.length - 1].similarity;
+  const range = best - worst || 1;
+
+  return results.map(r => {
+    // Map similarity to 15–95 range, anchored to best
+    const scaled = 15 + ((r.similarity - worst) / range) * 80;
+    return { ...r, pct: Math.round(scaled) };
+  });
+}
+
+function showResult() {
+  const results = computeResults();
+  const primary = results[0];
+  const secondary = results[1];
+
+  // Primary always shows its own score (75-95 range)
+  // Secondary shows its own score independently — no forced sum to 100
+  const primaryPct = primary.pct;
+  const secondaryPct = secondary.pct;
+
+  document.getElementById('result-name').innerHTML = primary.char.name.replace(' ', '<br><span class="gold">') + '</span>';
+  document.getElementById('result-tagline').textContent = '「' + primary.char.tagline + '」';
+  document.getElementById('match-pct').textContent = primaryPct + '%';
+  document.getElementById('result-desc').textContent = primary.char.desc;
+
+  document.getElementById('sec-pct').textContent = secondaryPct + '%';
+  document.getElementById('sec-name').textContent = secondary.char.name;
+  document.getElementById('sec-desc').textContent = secondary.char.secDesc;
+
+  // Build char list
+  const charList = document.getElementById('char-list');
+  charList.innerHTML = '';
+  results.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'char-row';
+    const isPrimary = i === 0;
+    row.innerHTML = `
+      <div class="char-name-col">${r.char.name}</div>
+      <div class="char-pct-bar-wrap">
+        <div class="char-pct-bar ${isPrimary ? 'primary' : ''}" style="width:0%" data-pct="${r.pct}"></div>
+      </div>
+      <div class="char-pct-num ${isPrimary ? 'primary' : ''}">${r.pct}%</div>
+    `;
+    charList.appendChild(row);
+  });
+
+  showScreen('result');
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.char-pct-bar').forEach(bar => {
+      bar.style.width = bar.dataset.pct + '%';
+    });
+  }, 300);
+
+  // Draw radar
+  setTimeout(() => drawRadar(primary.char), 400);
+}
+
+function drawRadar(char) {
+  const canvas = document.getElementById('radar-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2;
+  const R = 110;
+  const dims = [
+    { key: 'moral', label: '道德弹性' },
+    { key: 'control', label: '控制欲' },
+    { key: 'risk', label: '风险偏好' },
+    { key: 'loyal', label: '自我导向' },
+    { key: 'self', label: '自我认知' },
+    { key: 'drive', label: '理性驱动' }
+  ];
+  const n = dims.length;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // grid
+  for (let level = 1; level <= 5; level++) {
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+      const r = (level / 5) * R;
+      const x = cx + Math.cos(angle) * r;
+      const y = cy + Math.sin(angle) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = level === 5 ? 'rgba(90,86,72,0.5)' : 'rgba(60,56,44,0.5)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  }
+
+  // axes
+  dims.forEach((d, i) => {
+    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(angle) * R, cy + Math.sin(angle) * R);
+    ctx.strokeStyle = 'rgba(60,56,44,0.6)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  });
+
+  // character shape
+  const maxPossible = { moral: 24, control: 24, risk: 20, loyal: 20, self: 22, drive: 20 };
+  ctx.beginPath();
+  dims.forEach((d, i) => {
+    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const val = (scores[d.key] / maxPossible[d.key]) * 5;
+    const normalized = (val + 5) / 10; // 0..1
+    const r = normalized * R;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(200,168,75,0.15)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(200,168,75,0.8)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // dots
+  dims.forEach((d, i) => {
+    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const val = (scores[d.key] / maxPossible[d.key]) * 5;
+    const normalized = (val + 5) / 10;
+    const r = normalized * R;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#c8a84b';
+    ctx.fill();
+  });
+
+  // labels
+  ctx.font = '12px "Noto Sans SC", sans-serif';
+  ctx.fillStyle = 'rgba(154,148,133,0.9)';
+  ctx.textAlign = 'center';
+  dims.forEach((d, i) => {
+    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const labelR = R + 22;
+    const x = cx + Math.cos(angle) * labelR;
+    const y = cy + Math.sin(angle) * labelR + 4;
+    ctx.fillText(d.label, x, y);
+  });
+}
+
+function restartQuiz() {
+  currentQ = 0;
+  answers = [];
+  selectedOption = null;
+  scores = { moral: 0, control: 0, risk: 0, loyal: 0, self: 0, drive: 0 };
+  showScreen('intro');
+}
+</script>
+</body>
+</html>
